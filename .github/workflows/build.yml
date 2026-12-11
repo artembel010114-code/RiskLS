@@ -1,0 +1,37 @@
+
+name: Build RiskLS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '16'
+
+      - name: Extract project
+        run: unzip -q RiskLS-phone-build.zip
+
+      - name: Build RiskLS
+        run: mvn -B -f RiskLS/pom.xml clean package
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: RiskLS-1.0.0
+          path: RiskLS/target/RiskLS.jar
+          if-no-files-found: error
